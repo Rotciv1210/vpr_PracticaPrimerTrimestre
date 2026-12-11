@@ -1,7 +1,7 @@
 import plotly.express as px
 import streamlit as st
 
-from consultas import SQL_FECHAS, ejecutar_consulta
+from consultas import SQL_FECHAS, SQL_ULTIMO_MES, ejecutar_consulta
 
 AUTOR = "Víctor Pereira Rigal"
 
@@ -33,7 +33,40 @@ st.subheader("Consulta SQL utilizada")
 st.code(SQL_FECHAS, language="sql")
 
 st.header("2. Ventas por producto en el último mes")
-st.info("Gráfica pendiente de implementar.")
+st.write("Unidades vendidas de cada producto en cada día del último mes con datos.")
+
+df_mes = ejecutar_consulta(SQL_ULTIMO_MES)
+
+if df_mes.empty:
+    st.warning("No hay ventas con fecha para mostrar.")
+else:
+    mes = df_mes["dia"].min()[:7]
+    st.caption(f"Último mes con datos: **{mes}** (calculado automáticamente con MAX de la fecha).")
+
+    fig_mes = px.bar(
+        df_mes,
+        x="dia",
+        y="cantidad_total",
+        color="producto",
+        text="cantidad_total",
+        labels={
+            "dia": "Día",
+            "cantidad_total": "Unidades vendidas",
+            "producto": "Producto",
+        },
+        title=f"Unidades vendidas por producto y día ({mes})",
+    )
+    fig_mes.update_xaxes(type="category", categoryorder="category ascending")
+    st.plotly_chart(fig_mes, width="stretch")
+
+st.info(
+    "Nota sobre los datos: la fecha más reciente (29/01/2026) corresponde a una "
+    "única venta, duplicada de otra con fecha nula. Por eso el último mes "
+    "contiene muy pocos registros."
+)
+
+st.subheader("Consulta SQL utilizada")
+st.code(SQL_ULTIMO_MES, language="sql")
 
 st.header("3. Ventas por categoría de producto")
 st.info("Gráfica pendiente de implementar.")

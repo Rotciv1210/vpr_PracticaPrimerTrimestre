@@ -1,7 +1,7 @@
 import plotly.express as px
 import streamlit as st
 
-from consultas import SQL_FECHAS, SQL_ULTIMO_MES, ejecutar_consulta
+from consultas import SQL_CATEGORIAS, SQL_FECHAS, SQL_ULTIMO_MES, ejecutar_consulta
 
 AUTOR = "Víctor Pereira Rigal"
 
@@ -69,4 +69,36 @@ st.subheader("Consulta SQL utilizada")
 st.code(SQL_ULTIMO_MES, language="sql")
 
 st.header("3. Ventas por categoría de producto")
-st.info("Gráfica pendiente de implementar.")
+st.write(
+    "Reparto de las unidades vendidas por categoría desde que hay histórico, "
+    "incluyendo los pedidos con fecha nula."
+)
+
+df_categorias = ejecutar_consulta(SQL_CATEGORIAS)
+
+fig_categorias = px.pie(
+    df_categorias,
+    names="categoria",
+    values="unidades_vendidas",
+    color="categoria",
+    color_discrete_map={"Sin categoría": "#616161"},
+    color_discrete_sequence=px.colors.qualitative.Set3,
+    title="Unidades vendidas por categoría de producto",
+    labels={"categoria": "Categoría", "unidades_vendidas": "Unidades vendidas"},
+)
+fig_categorias.update_traces(
+    sort=False,
+    textposition="inside",
+    textinfo="percent",
+    marker_line_color="white",
+    marker_line_width=1.5,
+)
+fig_categorias.update_layout(legend_title_text="Categoría")
+st.plotly_chart(fig_categorias, width="stretch")
+
+st.caption(
+    "«Sin categoría» agrupa las ventas cuyo producto no existe en el catálogo de productos."
+)
+
+st.subheader("Consulta SQL utilizada")
+st.code(SQL_CATEGORIAS, language="sql")

@@ -1,4 +1,4 @@
-# 📊 Dashboard de ventas
+#  Dashboard de ventas
 
 Práctica del primer trimestre de **Big Data Aplicado**, realizada por **Víctor Pereira Rigal**.
 

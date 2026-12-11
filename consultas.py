@@ -38,6 +38,17 @@ GROUP BY dia, producto
 ORDER BY dia, cantidad_total DESC;
 """.strip()
 
+# Gráfica 3: unidades vendidas por categoría en todo el histórico (incluye fechas nulas)
+SQL_CATEGORIAS = """
+SELECT
+    COALESCE(p.category, 'Sin categoría') AS categoria,
+    SUM(s.quantity) AS unidades_vendidas
+FROM sales_uuid s
+LEFT JOIN products_uuid p
+    ON s.product_id = p.product_id
+GROUP BY categoria
+ORDER BY unidades_vendidas DESC;
+""".strip()
 
 def ejecutar_consulta(sql: str) -> pd.DataFrame:
     """Ejecuta una consulta SQL sobre la base de datos y devuelve un DataFrame."""

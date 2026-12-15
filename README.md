@@ -14,13 +14,22 @@ Aplicación web hecha con [Streamlit](https://streamlit.io) que muestra, en una 
 
 ## Project Description
 
-El dashboard lee una base de datos SQLite (`datos/test.db`) y muestra tres gráficas. Debajo de cada una aparece la consulta SQL que se ha utilizado para obtenerla.
+El dashboard lee una base de datos SQLite (`datos/test.db`). Arriba muestra cuatro indicadores (pedidos, unidades vendidas, ingresos y porcentaje de pedidos sin fecha) y después tres gráficas. Cada gráfica permite desplegar la consulta SQL que se ha utilizado para obtenerla.
 
 | # | Gráfica | Qué muestra |
 |---|---------|-------------|
 | 1 | Barras | Número de pedidos con la fecha a nulo frente a los que la tienen informada |
 | 2 | Barras apiladas | Unidades vendidas de cada producto en cada día del último mes con datos |
 | 3 | Tarta | Reparto de las unidades vendidas por categoría de producto en todo el histórico (incluidas las fechas nulas) |
+
+Al final de la página hay una **consola de consultas** donde puedes escribir tu propia consulta SQL y ver el resultado en una tabla, con la opción de descargarlo en CSV. Hay botones con ejemplos para empezar, y en la barra lateral se ven las tablas y vistas de la base de datos con sus columnas.
+
+La consola **solo permite leer datos (SELECT)**. Para ello tiene varias capas de protección:
+
+1. Se comprueba que el texto es una única sentencia que empieza por `SELECT` o `WITH` y que no contiene palabras como `INSERT`, `UPDATE`, `DELETE`, `DROP`, `ALTER`, `CREATE`, `ATTACH` o `PRAGMA`. Antes se quitan los comentarios y los textos entre comillas, para que una búsqueda como `WHERE nombre = 'delete'` no se rechace por error.
+2. La base de datos se abre en modo solo lectura (`mode=ro` y `PRAGMA query_only`), así que SQLite rechazaría cualquier escritura aunque se colara.
+3. Un autorizador de SQLite deniega cualquier acción que no sea leer.
+4. Las consultas que tardan más de 5 segundos se cancelan y se muestran como máximo 1.000 filas.
 
 **Tecnologías:** Python 3.14, [uv](https://docs.astral.sh/uv/), Streamlit, pandas, Plotly y SQLite.
 
@@ -74,8 +83,10 @@ Abre <http://127.0.0.1:8501> en el navegador. Para detenerlo, pulsa `Ctrl+C` en 
 
 ```
 .
-├── main.py            # Página de Streamlit con las tres gráficas
-├── consultas.py       # Consultas SQL y función para ejecutarlas
+├── main.py            # Página de Streamlit: indicadores, gráficas y consola SQL
+├── consultas.py       # Consultas SQL, validación y ejecución de solo lectura
+├── .streamlit/
+│   └── config.toml    # Tema visual (colores y tipografía)
 ├── datos/
 │   └── test.db        # Base de datos SQLite con las ventas
 ├── Dockerfile         # Imagen para ejecutar el proyecto con Podman

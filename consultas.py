@@ -75,17 +75,6 @@ GROUP BY producto
 ORDER BY unidades DESC
 LIMIT 10;
 """.strip(),
-    "Ventas por tienda": """
-SELECT
-    st.store_name AS tienda,
-    st.location AS ubicacion,
-    COUNT(*) AS pedidos,
-    ROUND(SUM(s.quantity * s.price), 2) AS ingresos
-FROM sales_uuid s
-JOIN stores_uuid st ON s.store_id = st.store_id
-GROUP BY tienda, ubicacion
-ORDER BY ingresos DESC;
-""".strip(),
     "Primeras ventas": "SELECT *\nFROM sales_uuid\nLIMIT 20;",
     "Catálogo": "SELECT *\nFROM products_uuid\nORDER BY category;",
 }

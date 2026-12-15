@@ -66,18 +66,46 @@ Abre <http://localhost:8501> en el navegador. Para detenerlo, pulsa `Ctrl+C` en 
 
 ### Opción B: con Podman
 
-```bash
-# Construir la imagen
-podman build -t vpr-dashboard .
+**1. Construir la imagen** (desde la carpeta del proyecto):
 
-# Ejecutar el contenedor
+```bash
+podman build -t vpr-dashboard .
+```
+
+La primera vez tarda un poco más porque descarga la imagen base `ghcr.io/astral-sh/uv:python3.14-trixie-slim` e instala las dependencias.
+
+> **Importante:** la imagen guarda una copia del código del momento en que se construye. Cada vez que cambies algún archivo, vuelve a ejecutar `podman build`; si no, seguirás viendo la versión anterior. Gracias a la caché de capas, solo se rehace lo que ha cambiado.
+
+Para comprobar si la imagen ya existe y cuándo se creó:
+
+```bash
+podman images
+```
+
+Debe aparecer `localhost/vpr-dashboard` en la lista.
+
+**2. Ejecutar el contenedor:**
+
+```bash
 podman run --rm -p 8501:8501 vpr-dashboard
 ```
 
-Abre <http://127.0.0.1:8501> en el navegador. Para detenerlo, pulsa `Ctrl+C` en la terminal.
+- `-p 8501:8501` conecta el puerto 8501 del equipo con el del contenedor.
+- `--rm` borra el contenedor al detenerlo, para que no se acumulen.
 
-> **Nota:** si `http://localhost:8501` no responde (error `ERR_EMPTY_RESPONSE`), usa la dirección `127.0.0.1` en lugar de `localhost`. Puede ocurrir porque `localhost` se resuelve por IPv6 y Podman reenvía el puerto solo por IPv4.
-> Si aun así no conecta, ejecuta el contenedor con la red del equipo: `podman run --rm --network=host vpr-dashboard`.
+**3. Abrir la aplicación** en <http://127.0.0.1:8501>. Para detenerla, pulsa `Ctrl+C` en la terminal.
+
+Las direcciones *Network URL* y *External URL* que muestra Streamlit al arrancar son internas del contenedor y no sirven desde el navegador.
+
+#### Problemas frecuentes
+
+| Problema | Solución |
+|----------|----------|
+| `http://localhost:8501` da `ERR_EMPTY_RESPONSE` | Usa `http://127.0.0.1:8501`. En Windows/WSL, `localhost` puede resolverse por IPv6 y Podman reenvía el puerto solo por IPv4. |
+| Tampoco conecta con `127.0.0.1` | Ejecuta el contenedor con la red del equipo: `podman run --rm --network=host vpr-dashboard` |
+| El puerto 8501 está ocupado | Cierra la app si la tienes abierta con `uv` o usa otro puerto: `podman run --rm -p 8502:8501 vpr-dashboard` y abre `http://127.0.0.1:8502` |
+| Aviso `"/" is not a shared mount` | Es habitual en WSL y no afecta al proyecto. Se puede quitar con `sudo mount --make-rshared /` (hasta reiniciar WSL). |
+| No se ven los últimos cambios | Reconstruye la imagen con `podman build -t vpr-dashboard .` |
 
 ## Estructura del proyecto
 

@@ -28,7 +28,7 @@ GRIS = "#8A8F98"
 PALETA = [VERDE, AZUL, "#F2A541", NARANJA, "#7B6D8D", "#3D9970", "#C05746", "#6C8EAD",
           "#B5838D", "#4A6C6F", "#D9A441", "#5C7AEA"]
 
-st.set_page_config(page_title="Dashboard de ventas", page_icon="📊", layout="wide")
+st.set_page_config(page_title="Dashboard de ventas", layout="wide")
 
 # ---------------------------------------------------------------------------
 # Estilos
@@ -125,7 +125,7 @@ def cargar_esquema():
 # Barra lateral: índice y esquema de la base de datos
 # ---------------------------------------------------------------------------
 with st.sidebar:
-    st.markdown("### 📊 Dashboard de ventas")
+    st.markdown("### Dashboard de ventas")
     st.caption(f"{AUTOR} · Big Data Aplicado")
     st.markdown(
         "**Índice**\n\n"
